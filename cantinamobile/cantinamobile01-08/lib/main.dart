@@ -25,6 +25,7 @@ import 'utils/overflow_config.dart';
 import 'providers/app_provider.dart';
 import 'services/api_service.dart';
 import 'services/auth_service.dart';
+import 'services/password_reset_service.dart';
 import 'models/user.dart';
 
 void main() {
@@ -330,36 +331,46 @@ class _LoginScreenState extends State<LoginScreen> {
                     Row(
                       children: [
                         Expanded(
-                          child: Container(
-                            height: OverflowConfig.buttonHeight(context),
-                            decoration: BoxDecoration(
-                              color: AppTheme.surfaceColor,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: Colors.white.withOpacity(0.1)),
-                            ),
-                            child: const Center(
-                              child: FaIcon(
-                                FontAwesomeIcons.google,
-                                color: Colors.white,
-                              ),
-                            ),
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              return Container(
+                                height: OverflowConfig.buttonHeight(context),
+                                width: constraints.maxWidth - 4,
+                                decoration: BoxDecoration(
+                                  color: AppTheme.surfaceColor,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(color: Colors.white.withOpacity(0.1)),
+                                ),
+                                child: const Center(
+                                  child: FaIcon(
+                                    FontAwesomeIcons.google,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                         ),
                         const SizedBox(width: 16),
                         Expanded(
-                          child: Container(
-                            height: OverflowConfig.buttonHeight(context),
-                            decoration: BoxDecoration(
-                              color: AppTheme.surfaceColor,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: Colors.white.withOpacity(0.1)),
-                            ),
-                            child: const Center(
-                              child: FaIcon(
-                                FontAwesomeIcons.facebook,
-                                color: Colors.white,
-                              ),
-                            ),
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              return Container(
+                                height: OverflowConfig.buttonHeight(context),
+                                width: constraints.maxWidth - 4,
+                                decoration: BoxDecoration(
+                                  color: AppTheme.surfaceColor,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(color: Colors.white.withOpacity(0.1)),
+                                ),
+                                child: const Center(
+                                  child: FaIcon(
+                                    FontAwesomeIcons.facebook,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                         ),
                       ],
@@ -656,13 +667,129 @@ class ForgotPasswordScreen extends StatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
-  final _formKey = GlobalKey<FormState>();
+  final _emailFormKey = GlobalKey<FormState>();
+  final _codeFormKey = GlobalKey<FormState>();
+  final _passwordFormKey = GlobalKey<FormState>();
+  
   final _emailController = TextEditingController();
+  final _codeController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+  
+  int _currentStep = 0;
+  bool _isLoading = false;
+  String _resetCode = '';
 
   @override
   void dispose() {
     _emailController.dispose();
+    _codeController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _sendResetCode() async {
+    if (!_emailFormKey.currentState!.validate()) return;
+    
+    setState(() => _isLoading = true);
+    
+    try {
+      final result = await PasswordResetService.requestResetCode(_emailController.text);
+      
+      if (result['success']) {
+        _resetCode = result['code'] ?? '';
+        setState(() => _currentStep = 1);
+        
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${result['message']}\nCódigo: $_resetCode', // Apenas para desenvolvimento
+              style: GoogleFonts.poppins(),
+            ),
+            backgroundColor: const Color(0xFF6C63FF),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 5),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result['message'], style: GoogleFonts.poppins()),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+      }
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+  
+  Future<void> _verifyCode() async {
+    if (!_codeFormKey.currentState!.validate()) return;
+    
+    if (PasswordResetService.verifyResetCode(_emailController.text, _codeController.text)) {
+      setState(() => _currentStep = 2);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Código inválido ou expirado!', style: GoogleFonts.poppins()),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
+    }
+  }
+  
+  Future<void> _resetPassword() async {
+    if (!_passwordFormKey.currentState!.validate()) return;
+    
+    setState(() => _isLoading = true);
+    
+    try {
+      final success = await PasswordResetService.resetPassword(
+        _emailController.text,
+        _codeController.text,
+        _passwordController.text,
+      );
+      
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Senha alterada com sucesso!', style: GoogleFonts.poppins()),
+            backgroundColor: const Color(0xFF6C63FF),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+        Navigator.pushReplacementNamed(context, '/login');
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Erro ao alterar senha!', style: GoogleFonts.poppins()),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+      }
+    } finally {
+      setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -684,111 +811,274 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           child: Padding(
             padding: OverflowConfig.responsivePadding(context),
             child: SingleChildScrollView(
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: Responsive.isSmallDevice(context) ? 20 : 40),
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const FaIcon(FontAwesomeIcons.arrowLeft, color: Colors.white),
-                    ).animate().fadeIn().slideX(begin: -0.3),
-                    SizedBox(height: Responsive.isSmallDevice(context) ? 20 : 40),
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF6C63FF).withOpacity(0.1),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const FaIcon(
-                        FontAwesomeIcons.key,
-                        color: Color(0xFF6C63FF),
-                        size: 40,
-                      ),
-                    ).animate().fadeIn(delay: 200.ms).scale(),
-                    SizedBox(height: Responsive.isSmallDevice(context) ? 24 : 32),
-                    Text(
-                      'Esqueceu\nsua senha?',
-                      style: GoogleFonts.poppins(
-                        fontSize: Responsive.sp(context, 28),
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        height: 1.2,
-                      ),
-                    ).animate().fadeIn(delay: 400.ms).slideY(begin: 0.3),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Não se preocupe! Informe seu e-mail e enviaremos um link para redefinir sua senha.',
-                      style: GoogleFonts.poppins(
-                        fontSize: Responsive.sp(context, 14),
-                        color: Colors.white.withOpacity(0.7),
-                        height: 1.5,
-                      ),
-                    ).animate().fadeIn(delay: 600.ms).slideY(begin: 0.3),
-                    SizedBox(height: Responsive.isSmallDevice(context) ? 30 : 40),
-                    CustomTextField(
-                      controller: _emailController,
-                      label: 'E-mail',
-                      hint: 'Digite seu e-mail',
-                      keyboardType: TextInputType.emailAddress,
-                      prefixIcon: FontAwesomeIcons.envelope,
-                      validator: Validators.email,
-                    ).animate().fadeIn(delay: 800.ms).slideY(begin: 0.3),
-                    SizedBox(height: Responsive.isSmallDevice(context) ? 24 : 32),
-                    GradientButton(
-                      text: 'Enviar Link',
-                      onPressed: () {
-                        if (_formKey.currentState!.validate()) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Link enviado para seu e-mail!',
-                                style: GoogleFonts.poppins(),
-                              ),
-                              backgroundColor: const Color(0xFF6C63FF),
-                              behavior: SnackBarBehavior.floating,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                          );
-                        }
-                      },
-                    ).animate().fadeIn(delay: 1000.ms).slideY(begin: 0.3),
-                    const SizedBox(height: 24),
-                    Center(
-                      child: TextButton(
-                        onPressed: () {
-                          Navigator.pushNamed(context, '/login');
-                        },
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const FaIcon(
-                              FontAwesomeIcons.arrowLeft,
-                              color: Color(0xFF6C63FF),
-                              size: 16,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Voltar ao login',
-                              style: GoogleFonts.poppins(
-                                color: const Color(0xFF6C63FF),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: Responsive.isSmallDevice(context) ? 20 : 40),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const FaIcon(FontAwesomeIcons.arrowLeft, color: Colors.white),
+                  ).animate().fadeIn().slideX(begin: -0.3),
+                  SizedBox(height: Responsive.isSmallDevice(context) ? 20 : 40),
+                  
+                  // Indicador de progresso
+                  Row(
+                    children: List.generate(3, (index) {
+                      return Expanded(
+                        child: Container(
+                          margin: EdgeInsets.only(right: index < 2 ? 8 : 0),
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: index <= _currentStep 
+                                ? const Color(0xFF6C63FF) 
+                                : Colors.white.withOpacity(0.3),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
                         ),
-                      ),
-                    ).animate().fadeIn(delay: 1200.ms),
-                    SizedBox(height: Responsive.isSmallDevice(context) ? 30 : 40),
-                  ],
-                ),
+                      );
+                    }),
+                  ).animate().fadeIn(delay: 200.ms),
+                  
+                  SizedBox(height: Responsive.isSmallDevice(context) ? 24 : 32),
+                  
+                  if (_currentStep == 0) _buildEmailStep(),
+                  if (_currentStep == 1) _buildCodeStep(),
+                  if (_currentStep == 2) _buildPasswordStep(),
+                  
+                  SizedBox(height: Responsive.isSmallDevice(context) ? 30 : 40),
+                ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+  
+  Widget _buildEmailStep() {
+    return Form(
+      key: _emailFormKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: const Color(0xFF6C63FF).withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: const FaIcon(
+              FontAwesomeIcons.envelope,
+              color: Color(0xFF6C63FF),
+              size: 40,
+            ),
+          ).animate().fadeIn(delay: 300.ms).scale(),
+          SizedBox(height: Responsive.isSmallDevice(context) ? 24 : 32),
+          Text(
+            'Recuperar\nSenha',
+            style: GoogleFonts.poppins(
+              fontSize: Responsive.sp(context, 28),
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+              height: 1.2,
+            ),
+          ).animate().fadeIn(delay: 400.ms).slideY(begin: 0.3),
+          const SizedBox(height: 16),
+          Text(
+            'Digite seu e-mail para receber um código de verificação.',
+            style: GoogleFonts.poppins(
+              fontSize: Responsive.sp(context, 14),
+              color: Colors.white.withOpacity(0.7),
+              height: 1.5,
+            ),
+          ).animate().fadeIn(delay: 600.ms).slideY(begin: 0.3),
+          SizedBox(height: Responsive.isSmallDevice(context) ? 30 : 40),
+          CustomTextField(
+            controller: _emailController,
+            label: 'E-mail',
+            hint: 'Digite seu e-mail',
+            keyboardType: TextInputType.emailAddress,
+            prefixIcon: FontAwesomeIcons.envelope,
+            validator: Validators.email,
+          ).animate().fadeIn(delay: 800.ms).slideY(begin: 0.3),
+          SizedBox(height: Responsive.isSmallDevice(context) ? 24 : 32),
+          GradientButton(
+            text: _isLoading ? 'Enviando...' : 'Enviar Código',
+            onPressed: _isLoading ? null : _sendResetCode,
+          ).animate().fadeIn(delay: 1000.ms).slideY(begin: 0.3),
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildCodeStep() {
+    return Form(
+      key: _codeFormKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: const Color(0xFF6C63FF).withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: const FaIcon(
+              FontAwesomeIcons.key,
+              color: Color(0xFF6C63FF),
+              size: 40,
+            ),
+          ).animate().fadeIn(delay: 300.ms).scale(),
+          SizedBox(height: Responsive.isSmallDevice(context) ? 24 : 32),
+          Text(
+            'Código\nEnviado',
+            style: GoogleFonts.poppins(
+              fontSize: Responsive.sp(context, 28),
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+              height: 1.2,
+            ),
+          ).animate().fadeIn(delay: 400.ms).slideY(begin: 0.3),
+          const SizedBox(height: 16),
+          Text(
+            'Digite o código de 6 dígitos enviado para ${_emailController.text}',
+            style: GoogleFonts.poppins(
+              fontSize: Responsive.sp(context, 14),
+              color: Colors.white.withOpacity(0.7),
+              height: 1.5,
+            ),
+          ).animate().fadeIn(delay: 600.ms).slideY(begin: 0.3),
+          SizedBox(height: Responsive.isSmallDevice(context) ? 30 : 40),
+          CustomTextField(
+            controller: _codeController,
+            label: 'Código de Verificação',
+            hint: '000000',
+            keyboardType: TextInputType.number,
+            prefixIcon: FontAwesomeIcons.key,
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return 'Digite o código';
+              }
+              if (value.length != 6) {
+                return 'Código deve ter 6 dígitos';
+              }
+              return null;
+            },
+          ).animate().fadeIn(delay: 800.ms).slideY(begin: 0.3),
+          SizedBox(height: Responsive.isSmallDevice(context) ? 24 : 32),
+          GradientButton(
+            text: 'Verificar Código',
+            onPressed: _verifyCode,
+          ).animate().fadeIn(delay: 1000.ms).slideY(begin: 0.3),
+          const SizedBox(height: 16),
+          Center(
+            child: Column(
+              children: [
+                TextButton(
+                  onPressed: () => setState(() => _currentStep = 0),
+                  child: Text(
+                    'Alterar e-mail',
+                    style: GoogleFonts.poppins(
+                      color: const Color(0xFF6C63FF),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    final connected = await ApiService.checkBackendConnection();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          connected ? 'Backend conectado!' : 'Backend desconectado!',
+                          style: GoogleFonts.poppins(),
+                        ),
+                        backgroundColor: connected ? Colors.green : Colors.red,
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    );
+                  },
+                  child: Text(
+                    'Testar Backend',
+                    style: GoogleFonts.poppins(
+                      color: Colors.orange,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildPasswordStep() {
+    return Form(
+      key: _passwordFormKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: const Color(0xFF6C63FF).withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: const FaIcon(
+              FontAwesomeIcons.lock,
+              color: Color(0xFF6C63FF),
+              size: 40,
+            ),
+          ).animate().fadeIn(delay: 300.ms).scale(),
+          SizedBox(height: Responsive.isSmallDevice(context) ? 24 : 32),
+          Text(
+            'Nova\nSenha',
+            style: GoogleFonts.poppins(
+              fontSize: Responsive.sp(context, 28),
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+              height: 1.2,
+            ),
+          ).animate().fadeIn(delay: 400.ms).slideY(begin: 0.3),
+          const SizedBox(height: 16),
+          Text(
+            'Digite sua nova senha. Ela deve ter pelo menos 6 caracteres.',
+            style: GoogleFonts.poppins(
+              fontSize: Responsive.sp(context, 14),
+              color: Colors.white.withOpacity(0.7),
+              height: 1.5,
+            ),
+          ).animate().fadeIn(delay: 600.ms).slideY(begin: 0.3),
+          SizedBox(height: Responsive.isSmallDevice(context) ? 30 : 40),
+          CustomTextField(
+            controller: _passwordController,
+            label: 'Nova Senha',
+            hint: 'Digite sua nova senha',
+            isPassword: true,
+            prefixIcon: FontAwesomeIcons.lock,
+            validator: Validators.password,
+          ).animate().fadeIn(delay: 800.ms).slideY(begin: 0.3),
+          SizedBox(height: Responsive.isSmallDevice(context) ? 16 : 20),
+          CustomTextField(
+            controller: _confirmPasswordController,
+            label: 'Confirmar Nova Senha',
+            hint: 'Confirme sua nova senha',
+            isPassword: true,
+            prefixIcon: FontAwesomeIcons.lock,
+            validator: (value) => Validators.confirmPassword(value, _passwordController.text),
+          ).animate().fadeIn(delay: 900.ms).slideY(begin: 0.3),
+          SizedBox(height: Responsive.isSmallDevice(context) ? 24 : 32),
+          GradientButton(
+            text: _isLoading ? 'Alterando...' : 'Alterar Senha',
+            onPressed: _isLoading ? null : _resetPassword,
+          ).animate().fadeIn(delay: 1000.ms).slideY(begin: 0.3),
+        ],
       ),
     );
   }

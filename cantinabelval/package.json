@@ -25,6 +25,7 @@
     "react-input-mask": "^2.0.4",
     "react-router-dom": "^6.30.0",
     "react-tsparticles": "^2.12.2",
+    "recharts": "^3.3.0",
     "sqlite3": "^5.1.7",
     "tsparticles": "^3.8.0"
   },

@@ -98,7 +98,15 @@ const Pedidos = () => {
                   {pedido.statusPedido === 'CANCELADO' && (
                     <div className="info-row">
                       <span className="label">Status:</span>
-                      <span>Pedido cancelado</span>
+                      <span>
+                        {pedido.motivoCancelamento ? (
+                          <>
+                            Pedido cancelado: {pedido.motivoCancelamento}
+                          </>
+                        ) : (
+                          'Pedido cancelado'
+                        )}
+                      </span>
                     </div>
                   )}
                   

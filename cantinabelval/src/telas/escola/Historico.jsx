@@ -141,12 +141,16 @@ const Historico = () => {
 
   const handleCancelar = async (index) => {
     const motivo = prompt('Por favor, informe o motivo do cancelamento do pedido:');
-    if (motivo) {
+    if (motivo && motivo.trim()) {
       const pedido = pedidos[index];
       
       try {
         const response = await fetch(`http://localhost:8080/pedido/cancelar/${pedido.id}`, {
-          method: 'PUT'
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ motivo: motivo.trim() })
         });
         
         if (response.ok) {
@@ -460,7 +464,7 @@ const Historico = () => {
                   {pedido.statusPedido === 'CANCELADO' && (
                     <div className="cancelamento-info">
                       <FontAwesomeIcon icon={faTimesCircle} />
-                      <span>Motivo: {pedido.motivoCancelamento || 'Não informado'}</span>
+                      <span>{pedido.motivoCancelamento ? `Pedido cancelado: ${pedido.motivoCancelamento}` : 'Pedido cancelado'}</span>
                     </div>
                   )}
                 </div>

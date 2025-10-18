@@ -9,7 +9,7 @@ function Editarperfil() {
   const [confirmaSenhaVisivel, setConfirmaSenhaVisivel] = useState(false);
   const [userData, setUserData] = useState({
     nome: 'ITB Brasílio Flores de Azevedo (FIEB)',
-    email: 'itb@brasilioflores.edu.br',
+    email: 'fiebfood@gmail.com',
     telefone: '(11) 4199-4220',
     endereco: 'R. Interna Grupo Bandeirante, 138 - Jardim Belval, Barueri - SP, 06420-150',
     cnpj: '12.345.678/0001-90'
@@ -72,7 +72,7 @@ function Editarperfil() {
     <div className="profile-edit-container">
       <div className="profile-header">
         <button onClick={() => navigate('/telainicio')} className="back-btn">
-          ← Voltar
+          Voltar
         </button>
         <div className="header-content">
           <h1>Editar Perfil</h1>
@@ -236,8 +236,8 @@ function Editarperfil() {
 
           {/* Ações */}
           <div className="form-actions">
-            <button type="button" className="delete-btn" onClick={handleDeleteAccount}>
-              🗑️ Excluir Conta
+            <button type="button" className="delete-btn" onClick={() => navigate('/')}>
+              🚪 Sair
             </button>
             <div className="action-buttons">
               {!modoEdicao ? (

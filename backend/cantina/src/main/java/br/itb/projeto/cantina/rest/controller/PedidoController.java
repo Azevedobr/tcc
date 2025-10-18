@@ -87,11 +87,18 @@ public class PedidoController {
 
     // PUT: /pedido/cancelar/{id}
     @PutMapping("/cancelar/{id}")
-    public ResponseEntity<Pedido> cancelarPedido(@PathVariable Integer id) {
+    public ResponseEntity<Pedido> cancelarPedido(@PathVariable Integer id, @RequestBody java.util.Map<String, String> request) {
         Optional<Pedido> pedidoExistente = pedidoRepository.findById(id);
         if (pedidoExistente.isPresent()) {
             Pedido pedido = pedidoExistente.get();
             pedido.setStatusPedido("CANCELADO");
+            
+            // Adicionar motivo do cancelamento se fornecido
+            String motivo = request.get("motivo");
+            if (motivo != null && !motivo.trim().isEmpty()) {
+                pedido.setMotivoCancelamento(motivo.trim());
+            }
+            
             return ResponseEntity.ok(pedidoRepository.save(pedido));
         } else {
             return ResponseEntity.notFound().build();

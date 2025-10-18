@@ -178,6 +178,10 @@ const Dashboard = () => {
             <FontAwesomeIcon icon={faHistory} />
             <span>Pedidos</span>
           </Link>
+          <Link to="/dashboard-escola" className="nav-item">
+            <FontAwesomeIcon icon={faChartLine} />
+            <span>Dashboard</span>
+          </Link>
           <Link to="/editarperfil" className="nav-item">
             <FontAwesomeIcon icon={faUser} />
             <span>Perfil</span>

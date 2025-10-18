@@ -197,7 +197,7 @@ const Tutorial = () => {
                 <FiShoppingCart />
                 Fazer Primeiro Pedido
               </Link>
-              <Link to="/inicio" className="secondary-action">
+              <Link to="/telainicial" className="secondary-action">
                 Voltar ao Início
               </Link>
             </div>
@@ -226,7 +226,7 @@ const Tutorial = () => {
   return (
     <div className="tutorial-container">
       <div className="tutorial-header">
-        <Link to="/inicio" className="back-btn">
+        <Link to="/telainicial" className="back-btn">
           <FiX />
         </Link>
         <div className="tutorial-progress">

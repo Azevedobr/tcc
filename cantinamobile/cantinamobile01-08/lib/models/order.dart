@@ -9,6 +9,7 @@ class Order {
   final PaymentMethod paymentMethod;
   final String password;
   final OrderStatus status;
+  final String? motivoCancelamento;
 
   Order({
     required this.id,
@@ -18,6 +19,7 @@ class Order {
     required this.paymentMethod,
     required this.password,
     this.status = OrderStatus.completed,
+    this.motivoCancelamento,
   });
 
   String get formattedDate {
@@ -108,6 +110,7 @@ class Order {
       paymentMethod: paymentMethod,
       password: json['senhaPedido'] ?? '',
       status: status,
+      motivoCancelamento: json['motivoCancelamento'],
     );
   }
 }

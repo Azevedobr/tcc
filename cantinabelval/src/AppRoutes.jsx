@@ -3,11 +3,13 @@ import App from "./App";
 import { CadastroAluno, Login, EsqueceuSenha } from "./telas/autenticacao";
 import Termos from "./telas/autenticacao/Termos";
 import { TelaInicial, Dashboard, PaginaInicial, Pedidos } from "./telas/inicio";
+import PaginaInicialSimples from "./telas/inicio/PaginaInicialSimples";
 import Tutorial from "./telas/inicio/Tutorial";
 import { Carrinho, EditarPerfil as EditarPerfilAluno, PagamentoCartao, Menu } from "./telas/aluno";
 import { Funcionarios, Historico, CadastrarProduto, EditarPerfil as EditarPerfilEscola } from "./telas/escola";
 import HistoricoDetalhado from "./telas/escola/HistoricoDetalhado";
 import GerenciarProdutos from "./telas/escola/GerenciarProdutos";
+import DashboardSimples from "./telas/escola/DashboardSimples";
 import CentralAjuda from "./components/CentralAjuda";
 
 
@@ -37,6 +39,7 @@ const AppRoutes = () => {
       <Route path="/central-ajuda" element={<CentralAjuda />} />
       <Route path="/tutorial" element={<Tutorial />} />
       <Route path="/termos" element={<Termos />} />
+      <Route path="/dashboard-escola" element={<DashboardSimples />} />
 
 
     </Routes>

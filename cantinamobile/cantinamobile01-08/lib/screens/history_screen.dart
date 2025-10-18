@@ -34,6 +34,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     final currentUser = AuthService().currentUser;
     if (currentUser != null && currentUser.id != null) {
+      // Histórico mostra TODOS os pedidos (ativos, aceitos, finalizados e cancelados)
       final orders = await ApiService.getUserOrders(currentUser.id!);
       setState(() {
         _orders = orders;
@@ -122,10 +123,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
             const SizedBox(height: 24),
             Text(
-              'Nenhum pedido encontrado',
+              'Nenhum pedido no histórico',
               style: GoogleFonts.poppins(
                 fontSize: Responsive.sp(context, 18),
                 color: Colors.white54,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Todos os seus pedidos aparecerão aqui',
+              style: GoogleFonts.poppins(
+                fontSize: Responsive.sp(context, 14),
+                color: Colors.white38,
               ),
             ),
           ],
@@ -270,6 +279,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       color: Colors.red,
                     ),
                   ),
+                  if (order.motivoCancelamento?.isNotEmpty == true) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      'Pedido cancelado: ${order.motivoCancelamento}',
+                      style: GoogleFonts.poppins(
+                        fontSize: Responsive.sp(context, 12),
+                        color: Colors.white70,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ],
               ),
             ),

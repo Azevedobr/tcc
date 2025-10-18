@@ -28,6 +28,7 @@ public class Pedido {
 	private String formaPagto;
 	private String infoPedido;
 	private String statusPedido;
+	private String motivoCancelamento;
 
 	public long getId() {
 		return id;
@@ -93,5 +94,11 @@ public class Pedido {
 		this.statusPedido = statusPedido;
 	}
 
-	
+	public String getMotivoCancelamento() {
+		return motivoCancelamento;
+	}
+
+	public void setMotivoCancelamento(String motivoCancelamento) {
+		this.motivoCancelamento = motivoCancelamento;
+	}
 }

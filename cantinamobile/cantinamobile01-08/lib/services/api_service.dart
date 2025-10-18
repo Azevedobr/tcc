@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import '../models/user.dart';
@@ -14,8 +15,18 @@ class ApiService {
     if (Platform.isAndroid) {
       return 'http://10.0.2.2:8080';
     }
+    if (Platform.isIOS) {
+      return 'http://localhost:8080';
+    }
     return 'http://localhost:8080';
   }
+  
+  static const Duration _timeout = Duration(seconds: 10);
+  
+  static Map<String, String> get _headers => {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+  };
   
   // Método para verificar se o backend está rodando
   static Future<bool> checkBackendConnection() async {
@@ -57,12 +68,14 @@ class ApiService {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/usuario/signup'),
-        headers: {'Content-Type': 'application/json'},
+        headers: _headers,
         body: jsonEncode(user.toJson()),
-      );
+      ).timeout(_timeout);
 
+      print('Register response: ${response.statusCode}');
       return response.statusCode == 200;
     } catch (e) {
+      print('Erro no registro: $e');
       return false;
     }
   }
@@ -71,9 +84,9 @@ class ApiService {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/usuario/login'),
-        headers: {'Content-Type': 'application/json'},
+        headers: _headers,
         body: jsonEncode({'email': email, 'senha': senha}),
-      );
+      ).timeout(_timeout);
 
       print('Login response status: ${response.statusCode}');
       print('Login response body: ${response.body}');
@@ -88,7 +101,7 @@ class ApiService {
         // Se o backend não retornou ID, tentar buscar por email
         if (user.id == null) {
           print('ID não encontrado no login, tentando buscar usuário por email...');
-          final userWithId = await _findUserByEmail(email);
+          final userWithId = await findUserByEmail(email);
           if (userWithId != null) {
             return userWithId;
           }
@@ -118,8 +131,10 @@ class ApiService {
     try {
       final response = await http.get(
         Uri.parse('$baseUrl/produto/findAllAtivos'),
-        headers: {'Content-Type': 'application/json'},
-      );
+        headers: _headers,
+      ).timeout(_timeout);
+      
+      print('Produtos response: ${response.statusCode}');
 
       if (response.statusCode == 200) {
         List<dynamic> data = jsonDecode(response.body);
@@ -138,8 +153,8 @@ class ApiService {
       // Primeiro tenta buscar por usuário específico
       var response = await http.get(
         Uri.parse('$baseUrl/pedido/usuario/$userId'),
-        headers: {'Content-Type': 'application/json'},
-      );
+        headers: _headers,
+      ).timeout(_timeout);
 
       print('Status Code (específico): ${response.statusCode}');
       
@@ -148,8 +163,8 @@ class ApiService {
         print('Endpoint específico não funcionou, buscando todos os pedidos...');
         response = await http.get(
           Uri.parse('$baseUrl/pedido/findAll'),
-          headers: {'Content-Type': 'application/json'},
-        );
+          headers: _headers,
+        ).timeout(_timeout);
         
         print('Status Code (findAll): ${response.statusCode}');
       }
@@ -221,7 +236,7 @@ class ApiService {
   }
   
   // Método auxiliar para buscar usuário por email
-  static Future<User?> _findUserByEmail(String email) async {
+  static Future<User?> findUserByEmail(String email) async {
     try {
       final response = await http.get(
         Uri.parse('$baseUrl/usuario/findAll'),
@@ -306,6 +321,71 @@ class ApiService {
       return response.statusCode == 200;
     } catch (e) {
       print('Erro ao criar pedido: $e');
+      return false;
+    }
+  }
+  
+  // Método para solicitar recuperação de senha
+  static Future<bool> requestPasswordReset(String email) async {
+    try {
+      print('Solicitando recuperação de senha para: $email');
+      
+      final response = await http.post(
+        Uri.parse('$baseUrl/usuario/forgot-password'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'email': email}),
+      );
+      
+      print('Status Code: ${response.statusCode}');
+      print('Response Body: ${response.body}');
+      
+      return response.statusCode == 200;
+    } catch (e) {
+      print('Erro ao solicitar recuperação de senha: $e');
+      return false;
+    }
+  }
+  
+  // Método para alterar senha via recuperação
+  static Future<bool> resetUserPassword(String email, String newPassword) async {
+    try {
+      // Primeiro busca o usuário pelo email
+      final user = await findUserByEmail(email);
+      if (user == null) return false;
+      
+      print('Alterando senha para usuário: ${user.id}');
+      
+      final response = await http.put(
+        Uri.parse('$baseUrl/usuario/alterarSenha/${user.id}'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'senha': newPassword}),
+      );
+      
+      print('Status Code: ${response.statusCode}');
+      print('Response Body: ${response.body}');
+      
+      return response.statusCode == 200;
+    } catch (e) {
+      print('Erro ao alterar senha: $e');
+      return false;
+    }
+  }
+  
+  // Método para verificar se email existe
+  static Future<bool> checkEmailExists(String email) async {
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/usuario/findAll'),
+        headers: {'Content-Type': 'application/json'},
+      );
+      
+      if (response.statusCode == 200) {
+        List<dynamic> users = jsonDecode(response.body);
+        return users.any((user) => user['email'] == email);
+      }
+      return false;
+    } catch (e) {
+      print('Erro ao verificar email: $e');
       return false;
     }
   }

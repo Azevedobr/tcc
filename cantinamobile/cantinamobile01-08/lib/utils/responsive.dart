@@ -17,13 +17,21 @@ class Responsive {
   // Tamanho de fonte responsivo
   static double sp(BuildContext context, double size) {
     final screenWidth = width(context);
-    final scale = screenWidth / 375; // 375 é a largura base do iPhone
-    return (size * scale).clamp(size * 0.8, size * 1.2); // Limita a variação
+    final screenHeight = height(context);
+    
+    // Usar a menor dimensão para calcular a escala
+    final minDimension = screenWidth < screenHeight ? screenWidth : screenHeight;
+    final scale = minDimension / 375; // 375 é a largura base
+    
+    // Limitar a variação para evitar textos muito pequenos ou grandes
+    return (size * scale).clamp(size * 0.75, size * 1.3);
   }
   
   // Verifica se é um dispositivo pequeno
   static bool isSmallDevice(BuildContext context) {
-    return width(context) < 360 || height(context) < 640;
+    final w = width(context);
+    final h = height(context);
+    return w < 375 || h < 667 || (w * h) < 250000; // Considera área total
   }
   
   // Verifica se é um dispositivo médio

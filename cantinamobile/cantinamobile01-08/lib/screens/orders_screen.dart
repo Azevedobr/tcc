@@ -33,9 +33,15 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
     final currentUser = AuthService().currentUser;
     if (currentUser != null && currentUser.id != null) {
-      final orders = await ApiService.getUserOrders(currentUser.id!);
+      final allOrders = await ApiService.getUserOrders(currentUser.id!);
+      // Filtrar apenas pedidos ativos e aceitos (não finalizados)
+      final activeOrders = allOrders.where((order) => 
+        order.status == OrderStatus.active || 
+        order.status == OrderStatus.accepted
+      ).toList();
+      
       setState(() {
-        _orders = orders;
+        _orders = activeOrders;
         _isLoading = false;
       });
     } else {
@@ -121,7 +127,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
             ),
             const SizedBox(height: 24),
             Text(
-              'Nenhum pedido encontrado',
+              'Nenhum pedido ativo',
               style: GoogleFonts.poppins(
                 fontSize: Responsive.sp(context, 18),
                 color: Colors.white54,
@@ -129,7 +135,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Faça seu primeiro pedido!',
+              'Seus pedidos ativos e aceitos aparecerão aqui',
               style: GoogleFonts.poppins(
                 fontSize: Responsive.sp(context, 14),
                 color: Colors.white38,
@@ -292,7 +298,9 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Este pedido foi cancelado pela escola.',
+                    order.motivoCancelamento?.isNotEmpty == true
+                        ? 'Pedido cancelado: ${order.motivoCancelamento}'
+                        : 'Pedido cancelado pela escola.',
                     style: GoogleFonts.poppins(
                       fontSize: Responsive.sp(context, 12),
                       color: Colors.white70,

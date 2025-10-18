@@ -256,7 +256,6 @@ const PaginaInicial = () => {
               <h3 className="step-title">Explore o Menu</h3>
               <p className="step-description">Descubra deliciosos lanches, bebidas e sobremesas com fotos e preços atualizados</p>
               <div className="step-features">
-                <span className="feature-tag">📸 Fotos HD</span>
                 <span className="feature-tag">💰 Preços em tempo real</span>
               </div>
             </div>

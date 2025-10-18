@@ -500,19 +500,21 @@ class _HomeScreenState extends State<HomeScreen> {
         itemCount: products.length,
         itemBuilder: (context, index) {
           final product = products[index];
-          return Container(
-            decoration: BoxDecoration(
-              color: AppTheme.cardColor,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Column(
+          return GestureDetector(
+            onTap: () => _showProductDetails(product),
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppTheme.cardColor,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -598,7 +600,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-          ).animate(delay: (index * 100).ms).fadeIn().slideY(begin: 0.3);
+          ).animate(delay: (index * 100).ms).fadeIn().slideY(begin: 0.3),
+          );
         },
       ),
     );
@@ -672,6 +675,245 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  void _showProductDetails(Produto product) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) => DraggableScrollableSheet(
+        initialChildSize: 0.7,
+        minChildSize: 0.5,
+        maxChildSize: 0.9,
+        builder: (context, scrollController) => Container(
+          decoration: const BoxDecoration(
+            color: AppTheme.surfaceColor,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(25),
+              topRight: Radius.circular(25),
+            ),
+          ),
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.9,
+            minHeight: MediaQuery.of(context).size.height * 0.5,
+          ),
+          child: Column(
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: scrollController,
+                  padding: OverflowConfig.responsivePadding(context),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Imagem do produto
+                      Container(
+                        width: double.infinity,
+                        height: Responsive.isSmallDevice(context) ? 150 : 200,
+                        decoration: BoxDecoration(
+                          color: AppTheme.cardColor,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Center(
+                          child: Text(
+                            '🛒',
+                            style: TextStyle(fontSize: 80),
+                          ),
+                        ),
+                      ).animate().fadeIn().scale(),
+                      const SizedBox(height: 20),
+                      
+                      // Nome do produto
+                      Text(
+                        product.nome,
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: Responsive.sp(context, 24).clamp(20.0, 28.0),
+                          fontWeight: FontWeight.bold,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ).animate(delay: 200.ms).fadeIn().slideX(begin: -0.3),
+                      const SizedBox(height: 8),
+                      
+                      // Categoria
+                      if (product.categoria != null && product.categoria!['nome'] != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: AppTheme.primaryColor.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: AppTheme.primaryColor.withOpacity(0.3)),
+                          ),
+                          child: Text(
+                            _mapCategoryName(product.categoria!['nome'].toString()),
+                            style: GoogleFonts.poppins(
+                              color: AppTheme.primaryColor,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ).animate(delay: 300.ms).fadeIn().slideX(begin: -0.3),
+                      const SizedBox(height: 16),
+                      
+                      // Preço
+                      Text(
+                        'R\$ ${product.preco.toStringAsFixed(2).replaceAll('.', ',')}',
+                        style: GoogleFonts.poppins(
+                          color: AppTheme.secondaryColor,
+                          fontSize: Responsive.sp(context, 28).clamp(24.0, 32.0),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ).animate(delay: 400.ms).fadeIn().slideX(begin: -0.3),
+                      const SizedBox(height: 20),
+                      
+                      // Descrição
+                      Text(
+                        'Descrição',
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ).animate(delay: 500.ms).fadeIn().slideX(begin: -0.3),
+                      const SizedBox(height: 8),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppTheme.cardColor,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: Colors.white.withOpacity(0.1)),
+                        ),
+                        child: Text(
+                          product.descricao?.isNotEmpty == true 
+                              ? product.descricao! 
+                              : 'Delicioso produto da nossa cantina. Feito com ingredientes frescos e de qualidade.',
+                          style: GoogleFonts.poppins(
+                            color: Colors.white.withOpacity(0.8),
+                            fontSize: 14,
+                            height: 1.5,
+                          ),
+                        ),
+                      ).animate(delay: 600.ms).fadeIn().slideY(begin: 0.3),
+                      const SizedBox(height: 20),
+                      
+                      // Informações adicionais
+                      if (product.categoria != null)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: AppTheme.primaryColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: AppTheme.primaryColor.withOpacity(0.2)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const FaIcon(
+                                    FontAwesomeIcons.info,
+                                    color: AppTheme.primaryColor,
+                                    size: 16,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'Informações',
+                                    style: GoogleFonts.poppins(
+                                      color: AppTheme.primaryColor,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                '• Produto disponível na cantina\n• Pagamento no local ou online\n• Retirada imediata após o pedido',
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white.withOpacity(0.8),
+                                  fontSize: 12,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ).animate(delay: 700.ms).fadeIn().slideY(begin: 0.3),
+                      const SizedBox(height: 30),
+                      
+                      // Botão adicionar ao carrinho
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            _addToCart(product);
+                            Navigator.pop(context);
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ).copyWith(
+                            backgroundColor: MaterialStateProperty.all(Colors.transparent),
+                          ),
+                          child: Ink(
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [AppTheme.primaryColor, Color(0xFF8B7EFF)],
+                              ),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Container(
+                              alignment: Alignment.center,
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const FaIcon(
+                                    FontAwesomeIcons.shoppingCart,
+                                    color: Colors.white,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Text(
+                                    'Adicionar ao Carrinho',
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ).animate(delay: 800.ms).fadeIn().slideY(begin: 0.3),
+                      const SizedBox(height: 20),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

@@ -6,12 +6,13 @@
 
 .wizard-container {
   min-height: 100vh;
-  background: 
-    radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(255, 107, 53, 0.3) 0%, transparent 50%),
-    radial-gradient(circle at 40% 40%, rgba(120, 119, 198, 0.2) 0%, transparent 50%),
-    linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
-  font-family: 'Inter', sans-serif;
+  background: linear-gradient(
+    135deg,
+    #0A0E27 0%,
+    #1A1F3A 50%,
+    #2D1B69 100%
+  );
+  font-family: 'Poppins', sans-serif;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -20,66 +21,19 @@
   overflow: hidden;
 }
 
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.wizard-bg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-}
-
-.food-particles {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-}
-
-.particle {
-  position: absolute;
-  font-size: 1.5rem;
-  opacity: 0.15;
-  animation: float 10s linear infinite;
-}
-
-.particle-1 { top: 10%; left: 5%; animation-delay: 0s; }
-.particle-2 { top: 20%; left: 15%; animation-delay: 1s; }
-.particle-3 { top: 30%; left: 25%; animation-delay: 2s; }
-.particle-4 { top: 40%; left: 35%; animation-delay: 3s; }
-.particle-5 { top: 50%; left: 45%; animation-delay: 4s; }
-.particle-6 { top: 60%; left: 55%; animation-delay: 5s; }
-.particle-7 { top: 70%; left: 65%; animation-delay: 6s; }
-.particle-8 { top: 80%; left: 75%; animation-delay: 7s; }
-.particle-9 { top: 15%; right: 5%; animation-delay: 8s; }
-.particle-10 { top: 35%; right: 15%; animation-delay: 9s; }
-.particle-11 { top: 55%; right: 25%; animation-delay: 10s; }
-.particle-12 { top: 75%; right: 35%; animation-delay: 11s; }
-
-@keyframes float {
-  0% { transform: translateY(0px) rotate(0deg); opacity: 0.15; }
-  50% { transform: translateY(-30px) rotate(180deg); opacity: 0.3; }
-  100% { transform: translateY(0px) rotate(360deg); opacity: 0.15; }
-}
-
 .wizard-card {
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(26, 31, 58, 0.95);
   backdrop-filter: blur(20px);
-  border-radius: 30px;
+  border-radius: 24px;
   padding: 40px;
   width: 100%;
   max-width: 500px;
   min-height: 600px;
-  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 25px 80px rgba(108, 99, 255, 0.15);
   z-index: 10;
   position: relative;
   animation: slideIn 0.8s ease-out;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(108, 99, 255, 0.2);
 }
 
 @keyframes slideIn {
@@ -100,7 +54,7 @@
 
 .step-text {
   font-size: 14px;
-  color: #666;
+  color: rgba(255, 255, 255, 0.7);
   margin-bottom: 15px;
   display: block;
   font-weight: 500;
@@ -116,12 +70,12 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #e0e0e0;
+  background: rgba(255, 255, 255, 0.3);
   transition: all 0.3s ease;
 }
 
 .dot.active {
-  background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+  background: #6C63FF;
   transform: scale(1.2);
 }
 
@@ -157,13 +111,13 @@
 
 .step-panel h2 {
   font-size: 2rem;
-  color: #333;
+  color: white;
   margin-bottom: 10px;
   font-weight: 700;
 }
 
 .step-panel p {
-  color: #666;
+  color: rgba(255, 255, 255, 0.8);
   margin-bottom: 30px;
   font-size: 1.1rem;
   line-height: 1.5;
@@ -177,17 +131,22 @@
 .input-field input {
   width: 100%;
   padding: 18px 24px;
-  border: 3px solid #e0e0e0;
-  border-radius: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
   font-size: 1.1rem;
   outline: none;
   transition: all 0.3s ease;
-  background: white;
+  background: rgba(37, 43, 74, 0.8);
+  color: white;
+}
+
+.input-field input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
 }
 
 .input-field input:focus {
-  border-color: #4ecdc4;
-  box-shadow: 0 0 0 5px rgba(78, 205, 196, 0.1);
+  border-color: #6C63FF;
+  box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
   transform: translateY(-2px);
 }
 
@@ -203,10 +162,11 @@
   padding: 5px;
   border-radius: 10px;
   transition: background 0.2s;
+  color: rgba(255, 255, 255, 0.5);
 }
 
 .eye-btn:hover {
-  background: rgba(0, 0, 0, 0.05);
+  color: #6C63FF;
 }
 
 .terms-check {
@@ -220,17 +180,17 @@
   gap: 10px;
   cursor: pointer;
   font-size: 0.9rem;
-  color: #666;
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .terms-check input {
   width: 18px;
   height: 18px;
-  accent-color: #4ecdc4;
+  accent-color: #6C63FF;
 }
 
 .terms-check a {
-  color: #4ecdc4;
+  color: #6C63FF;
   text-decoration: none;
   font-weight: 600;
 }
@@ -243,38 +203,38 @@
 }
 
 .next-btn, .create-btn, .login-btn {
-  background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+  background: linear-gradient(135deg, #6C63FF, #9C88FF);
   color: white;
   border: none;
   padding: 15px 30px;
-  border-radius: 25px;
+  border-radius: 16px;
   font-size: 1.1rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 5px 20px rgba(255, 107, 107, 0.3);
+  box-shadow: 0 8px 32px rgba(108, 99, 255, 0.3);
   min-width: 140px;
 }
 
 .next-btn:hover, .create-btn:hover, .login-btn:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 30px rgba(255, 107, 107, 0.4);
+  box-shadow: 0 12px 40px rgba(108, 99, 255, 0.4);
 }
 
 .back-btn {
   background: transparent;
-  color: #666;
-  border: 2px solid #e0e0e0;
+  color: rgba(255, 255, 255, 0.7);
+  border: 2px solid rgba(255, 255, 255, 0.2);
   padding: 15px 25px;
-  border-radius: 25px;
+  border-radius: 16px;
   font-size: 1.1rem;
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .back-btn:hover {
-  background: #f5f5f5;
-  border-color: #ccc;
+  border-color: #6C63FF;
+  color: #6C63FF;
 }
 
 .create-btn:disabled {
@@ -309,23 +269,23 @@
   text-align: center;
   margin-top: 30px;
   padding-top: 20px;
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .wizard-footer p {
-  color: #666;
+  color: rgba(255, 255, 255, 0.7);
   font-size: 0.9rem;
 }
 
 .wizard-footer a {
-  color: #4ecdc4;
+  color: #6C63FF;
   text-decoration: none;
   font-weight: 600;
   transition: color 0.2s;
 }
 
 .wizard-footer a:hover {
-  color: #ff6b6b;
+  color: #9C88FF;
 }
 
 @media (max-width: 768px) {
